@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 /**
  * Deja estables los ejemplos reales que se publican en el contrato, para que dos corridas sobre el mismo codigo
  * generen el mismo openapi.yaml (y su diff solo muestre cambios de contrato):
- * - traceId y fechaHora (de ErrorResponseDTO) por valores fijos.
+ * - traceId, sessionId y fechaHora (de ErrorResponseDTO) por valores fijos.
  * - Los uuid generados en la corrida (los de los seeds tienen un grupo "0000" y se conservan) por uuids de ejemplo
  *   numerados en orden de aparicion, iguales en el request y en la respuesta del mismo intercambio.
  * - Las fechas del dia de la corrida (altas, auditoria) por una fecha fija; si son a medianoche (una vigencia que
@@ -84,7 +84,7 @@ final class NormalizadorDeEjemplos {
 
     // Valor estable de un string segun su clave y su forma (uuid generado, fecha de hoy, traza)
     private String texto(String valor, String clave) {
-        if ("traceId".equals(clave)) {
+        if ("traceId".equals(clave) || "sessionId".equals(clave)) {
             return "0000000000000000";
         }
         if ("fechaHora".equals(clave)) {

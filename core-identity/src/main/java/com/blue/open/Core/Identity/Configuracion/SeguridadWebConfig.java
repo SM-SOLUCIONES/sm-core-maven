@@ -39,7 +39,7 @@ public class SeguridadWebConfig {
     }
 
     // CORS por defecto: cualquier origen, metodo y header, con credenciales, para todas las rutas.
-    // Expone Content-Disposition (nombre de archivo de las descargas), X-Trace-Id y API-Version para que
+    // Expone Content-Disposition (nombre de archivo de las descargas), X-Trace-Id, X-Session-Id y API-Version para que
     // el JavaScript de un front en otro origen los pueda leer
     @Bean
     @ConditionalOnMissingBean(CorsConfigurationSource.class)
@@ -48,7 +48,7 @@ public class SeguridadWebConfig {
         configuration.setAllowedOriginPatterns(List.of("*"));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
-        configuration.setExposedHeaders(List.of("Content-Disposition", "X-Trace-Id", "API-Version"));
+        configuration.setExposedHeaders(List.of("Content-Disposition", "X-Trace-Id", "X-Session-Id", "API-Version"));
         configuration.setAllowCredentials(true);
         configuration.addAllowedMethod("*");
         configuration.addAllowedHeader("*");

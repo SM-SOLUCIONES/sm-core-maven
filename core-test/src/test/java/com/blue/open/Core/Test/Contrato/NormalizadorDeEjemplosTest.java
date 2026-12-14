@@ -35,7 +35,7 @@ class NormalizadorDeEjemplosTest {
     void lasFechasDeHoyYLosDatosDeLaTrazaSeFijan() {
         String hoy = LocalDate.now(ZoneId.of("America/Argentina/Buenos_Aires")).toString();
         JsonNode json = MAPPER.readTree("{\"alta\": \"" + hoy + "T10:46:00.123-03:00\", \"dia\": \"" + hoy
-                + "\", \"traceId\": \"x1\", \"vigencia\": \"2026-02-01T00:00:00.000-03:00\", \"desdeHoy\": \"" + hoy
+                + "\", \"traceId\": \"x1\", \"sessionId\": \"3f2a9c1e-5b7d-4e8f-9a1b-2c3d4e5f6a7b\", \"vigencia\": \"2026-02-01T00:00:00.000-03:00\", \"desdeHoy\": \"" + hoy
                 + "T00:00:00.000-03:00\"}");
 
         JsonNode normalizado = normalizador.normalizar(json);
@@ -44,6 +44,7 @@ class NormalizadorDeEjemplosTest {
         assertEquals("2026-01-01T00:00:00.000-03:00", normalizado.get("desdeHoy").asString());
         assertEquals("2026-01-01", normalizado.get("dia").asString());
         assertEquals("0000000000000000", normalizado.get("traceId").asString());
+        assertEquals("0000000000000000", normalizado.get("sessionId").asString());
         assertEquals("2026-02-01T00:00:00.000-03:00", normalizado.get("vigencia").asString());
     }
 

@@ -17,7 +17,7 @@
     -->
     <groupId>com.blue.open</groupId>
     <artifactId>core-parent</artifactId>
-    <version>4.0.0</version>
+    <version>4.2.0</version>
     <packaging>pom</packaging>
     <name>core-parent</name>
     <description>Core compartido de BlueOpenData: modulos Maven que usan todos los proyectos</description>
@@ -33,7 +33,7 @@
         <java.version>25</java.version>
         <!-- Version del Core: literal e igual al <version> de arriba. No puede ser ${project.version}: en un proyecto que
              hereda este pom se resolveria con la version de la app, no con la del Core -->
-        <core.version>4.0.0</core.version>
+        <core.version>4.2.0</core.version>
         <lombok.version>1.18.44</lombok.version>
     </properties>
 
