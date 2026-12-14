@@ -101,6 +101,28 @@ class SesionDelRequestTest {
     }
 
     @Test
+    void sinCredencial_losEndpointsDeActuatorNoAbrenSesionNiEmitenCookie() {
+        for (String ruta : List.of("/actuator", "/actuator/health", "/actuator/health/liveness")) {
+            MockHttpServletResponse response = new MockHttpServletResponse();
+
+            Optional<String> sessionId = crear().resolver(new MockHttpServletRequest("GET", ruta), response);
+
+            assertTrue(sessionId.isEmpty(), ruta);
+            assertNull(response.getHeader(HttpHeaders.SET_COOKIE), ruta);
+        }
+    }
+
+    @Test
+    void sinCredencial_actuatorSeDetectaSinElContextPathYNoPorPrefijoDeTexto() {
+        MockHttpServletRequest conContexto = new MockHttpServletRequest("GET", "/api/actuator/health");
+        conContexto.setContextPath("/api");
+        MockHttpServletRequest otraRuta = new MockHttpServletRequest("GET", "/actuatorX/algo");
+
+        assertTrue(crear().resolver(conContexto, new MockHttpServletResponse()).isEmpty());
+        assertTrue(crear().resolver(otraRuta, new MockHttpServletResponse()).isPresent());
+    }
+
+    @Test
     void sinCredencial_conLaCookieDeshabilitadaNoHaySesion() {
         SesionDelRequest sesion = crear();
         ReflectionTestUtils.setField(sesion, "habilitada", false);

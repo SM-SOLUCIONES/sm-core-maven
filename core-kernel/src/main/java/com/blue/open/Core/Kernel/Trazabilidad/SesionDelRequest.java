@@ -22,6 +22,7 @@ import java.util.Optional;
  * respuesta. Nunca se acepta un id que mande el cliente en un header. Limite conocido: el id de la cookie anonima lo guarda el
  * navegador, asi que un cliente puede presentar un UUID cualquiera en ella; es un id de correlacion para soporte, no una
  * credencial ni una prueba de identidad (no da acceso a nada). Tampoco se firma: el kernel no tiene un secreto propio.
+ * Los endpoints de /actuator no abren sesion anonima (ni sessionId ni cookie): son health checks y monitores, no usuarios.
  * Dependencias externas: los ResolutorDeSesion de los protocolos presentes (opcionales).
  * Propiedades: core.sesion.cookie.habilitada (default true; false apaga la sesion anonima), core.sesion.cookie.secure,
  * core.sesion.cookie.same-site y core.sesion.cookie.dominio (por defecto toman las core.protocolo.cookie.* equivalentes,
@@ -33,6 +34,9 @@ import java.util.Optional;
 public class SesionDelRequest {
 
     private static final String COOKIE_DE_ACCESO = "access_token";
+
+    // Rutas de infraestructura (health checks, monitores) que no son un usuario: no abren sesion anonima
+    private static final String RUTA_DE_ACTUATOR = "/actuator";
 
     private final ObjectProvider<ResolutorDeSesion> resolutores;
 
@@ -73,8 +77,8 @@ public class SesionDelRequest {
     }
 
     private Optional<String> resolverAnonima(HttpServletRequest request, HttpServletResponse response) {
-        // Un preflight de CORS no es una visita: no abre una sesion
-        if (!habilitada || "OPTIONS".equalsIgnoreCase(request.getMethod())) {
+        // Un preflight de CORS y los endpoints de actuator no son una visita: no abren una sesion
+        if (!habilitada || "OPTIONS".equalsIgnoreCase(request.getMethod()) || esDeActuator(request)) {
             return Optional.empty();
         }
         Optional<String> existente = leerCookie(request, SessionContext.COOKIE_ANONIMA).filter(SessionContext::esUuid);
@@ -84,6 +88,13 @@ public class SesionDelRequest {
         String nuevo = SessionContext.generar();
         response.addHeader(HttpHeaders.SET_COOKIE, cookieAnonima(nuevo).toString());
         return Optional.of(nuevo);
+    }
+
+    // true si la ruta (sin el context-path) es /actuator o cuelga de /actuator/
+    private boolean esDeActuator(HttpServletRequest request) {
+        String contexto = request.getContextPath() == null ? "" : request.getContextPath();
+        String ruta = request.getRequestURI().substring(contexto.length());
+        return ruta.equals(RUTA_DE_ACTUATOR) || ruta.startsWith(RUTA_DE_ACTUATOR + "/");
     }
 
     private boolean tieneCredencial(HttpServletRequest request) {
