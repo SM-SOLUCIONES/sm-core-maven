@@ -1,17 +1,25 @@
 package com.blue.open.Core.Kernel.Excepciones;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ExcepcionDeApiTest {
 
     private final ObjectMapper objectMapper = JsonMapper.builder().build();
+
+    @AfterEach
+    void limpiarMdc() {
+        MDC.clear();
+    }
 
     private enum CodigoDePrueba implements CodigoDeError {
         ERROR_DE_PRUEBA(HttpStatus.BAD_REQUEST, "Mensaje por defecto");
@@ -102,5 +110,30 @@ class ExcepcionDeApiTest {
         assertFalse(json.contains("\"value\""));
         assertTrue(json.contains("\"nombre\":\"campo\""));
         assertTrue(json.contains("\"mensaje\":\"mensaje de validacion\""));
+    }
+
+    @Test
+    void sessionId_seTomaDelMdcYViajaEnElCuerpoJuntoAlTraceId() {
+        MDC.put("traceId", "trace-1");
+        MDC.put("sessionId", "3f2a9c1e-5b7d-4e8f-9a1b-2c3d4e5f6a7b");
+        ExcepcionDeApi excepcion = new ExcepcionDeApi(CodigoDePrueba.ERROR_DE_PRUEBA);
+
+        ErrorResponseDTO response = ErrorResponseDTO.desde(excepcion);
+        String json = objectMapper.writeValueAsString(response);
+
+        assertEquals("3f2a9c1e-5b7d-4e8f-9a1b-2c3d4e5f6a7b", excepcion.getSessionId());
+        assertEquals("3f2a9c1e-5b7d-4e8f-9a1b-2c3d4e5f6a7b", response.getSessionId());
+        assertTrue(json.contains("\"sessionId\":\"3f2a9c1e-5b7d-4e8f-9a1b-2c3d4e5f6a7b\""));
+        assertTrue(json.contains("\"traceId\":\"trace-1\""));
+    }
+
+    @Test
+    void sessionId_sinSesionSeOmiteDelCuerpo() {
+        ExcepcionDeApi excepcion = new ExcepcionDeApi(CodigoDePrueba.ERROR_DE_PRUEBA);
+
+        String json = objectMapper.writeValueAsString(ErrorResponseDTO.desde(excepcion));
+
+        assertNull(excepcion.getSessionId());
+        assertFalse(json.contains("sessionId"));
     }
 }

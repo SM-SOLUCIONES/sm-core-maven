@@ -38,7 +38,7 @@ En `app/pom.xml`:
 <parent>
     <groupId>com.blue.open</groupId>
     <artifactId>core-parent</artifactId>
-    <version>4.0.0</version>
+    <version>4.2.0</version>
     <relativePath/>
 </parent>
 

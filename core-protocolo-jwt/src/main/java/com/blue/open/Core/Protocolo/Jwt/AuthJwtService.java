@@ -31,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.time.Duration;
 import java.util.Date;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -48,6 +49,9 @@ public class AuthJwtService implements EstrategiaDeAutenticacion {
     // Sin default desde 4.0.0: el codigo del Core es publico y un secreto por defecto lo conoceria cualquiera
     @Value("${jwt.secreto:}")
     private String secretoJwt;
+
+    // Claim del access token con el id de la sesion (ver ResolutorDeSesionJwt)
+    public static final String CLAIM_DE_SESION = "sid";
 
     private final long vencimientoDelTokenMs = 300000; // 5 minutos
     private final long vencimientoDelRefreshTokenMs = 172800000; // 2 dias
@@ -199,6 +203,34 @@ public class AuthJwtService implements EstrategiaDeAutenticacion {
             throw new ExcepcionDeApi(CodigoDeErrorJwt.TOKEN_INVALIDO,
                     "AuthJwtService | getUsuarioDelToken | error: " + e.getMessage());
         }
+    }
+
+    // Responde el claim sid (id de la sesion) de un access token de este protocolo, para el sessionId de los logs.
+    // Solo confia en un token con firma valida y type access; uno vencido tambien responde su sid, porque el error de un
+    // token vencido tiene que llevar la sesion. Vacio si no es un token de este protocolo, si la firma no es valida o si
+    // no trae sid (un token emitido antes de que existiera el sessionId). Nunca lanza
+    public Optional<String> sessionIdDelAccessToken(String token) {
+        if (token == null || !esFormatoJwt(token) || !esAlgoritmoPropio(token)) {
+            return Optional.empty();
+        }
+        try {
+            return sessionIdDe(Jwts.parserBuilder()
+                    .setSigningKey(getClaveDeFirma())
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody());
+        } catch (ExpiredJwtException e) {
+            return sessionIdDe(e.getClaims());
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+
+    private Optional<String> sessionIdDe(Claims claims) {
+        if (!"access".equals(claims.get("type", String.class))) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(claims.get(CLAIM_DE_SESION, String.class));
     }
 
     private UsuarioBase resolverUsuarioDelAccessToken(String token, String contexto) {

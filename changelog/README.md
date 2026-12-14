@@ -14,6 +14,7 @@ Hasta 3.7.0 los links de estos archivos a `docs/` apuntan a la documentación de
 
 | Versión | Archivo |
 |---------|---------|
+| 4.2.0 | [4.2.0.md](4.2.0.md) — Session ID: un `sessionId` junto al `traceId` en el MDC, en el header `X-Session-Id` de todas las respuestas (expuesto por CORS), en el cuerpo de los errores y en la propagación a hilos asincrónicos; puerto `ResolutorDeSesion` con un resolutor por protocolo (jwt, tokens de acceso, SSO y Malvinas) y sesión anónima por cookie `session_id` |
 | 4.0.0 | [4.0.0.md](4.0.0.md) — el Core pasa a su propio repositorio (`sm-core-maven`) y se publica como repositorio Maven público; `core/` desaparece de los proyectos, la documentación general pasa a `docs/` del proyecto, se elimina `IntegridadDelCoreTest` y `jwt.secreto` deja de tener valor por defecto |
 | 3.7.0 | [3.7.0.md](3.7.0.md) — auditoría de cumplimiento: reglas nuevas de logs y de archivos, checklist con id y severidad por regla, comando `/auditar`, registro de excepciones por proyecto, tests `ArquitecturaTest`/`EstiloDeCodigoTest` y manifiesto de integridad del Core (`IntegridadDelCoreTest`); ADR 0006 (Core como artefacto Maven, propuesto) |
 | 3.6.1 | [3.6.1.md](3.6.1.md) — la cookie `refresh_token` se limita al `Path` del login (`/api/usuario`) y `cerrar-sesion` la borra con el mismo `Path` |

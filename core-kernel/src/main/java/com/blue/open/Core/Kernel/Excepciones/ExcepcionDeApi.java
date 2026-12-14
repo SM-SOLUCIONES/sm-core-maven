@@ -2,6 +2,7 @@ package com.blue.open.Core.Kernel.Excepciones;
 
 import com.blue.open.Core.Kernel.Configuracion.FechaHoraConfig;
 import com.blue.open.Core.Kernel.Trazabilidad.SanitizadorDeLogs;
+import com.blue.open.Core.Kernel.Trazabilidad.SessionContext;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -29,6 +30,7 @@ public class ExcepcionDeApi extends RuntimeException {
     private List<SubError> errores;
     private final Map<String, Object> datos;
     private final String traceId;
+    private final String sessionId;
 
     // Error con el mensajeParaUsuario por defecto del codigo y sin detalle para el log
     public ExcepcionDeApi(CodigoDeError codigo) {
@@ -51,13 +53,14 @@ public class ExcepcionDeApi extends RuntimeException {
         this(codigo, mensajeParaUsuario, mensajeParaDesarrollador, null);
     }
 
-    // Constructor comun: toma el status del codigo, la fecha y hora actual en GMT-3 y el traceId del MDC
+    // Constructor comun: toma el status del codigo, la fecha y hora actual en GMT-3, y el traceId y el sessionId del MDC
     private ExcepcionDeApi(CodigoDeError codigo, String mensajeParaUsuario, String mensajeParaDesarrollador, Throwable causa) {
         super(mensajeParaUsuario, causa);
         this.errores = new ArrayList<>();
         this.datos = new LinkedHashMap<>();
         this.fechaHora = FechaHoraConfig.ahoraLocalDateTime().atZone(FechaHoraConfig.ZONA).toOffsetDateTime();
         this.traceId = MDC.get("traceId");
+        this.sessionId = SessionContext.actual();
         this.codigo = codigo;
         this.status = codigo.status();
         this.mensajeParaUsuario = mensajeParaUsuario;
@@ -124,6 +127,11 @@ public class ExcepcionDeApi extends RuntimeException {
     // traceId del request en el que ocurrio el error
     public String getTraceId() {
         return traceId;
+    }
+
+    // sessionId de la sesion en la que ocurrio el error, o null si el request no tenia sesion
+    public String getSessionId() {
+        return sessionId;
     }
 
     @Override

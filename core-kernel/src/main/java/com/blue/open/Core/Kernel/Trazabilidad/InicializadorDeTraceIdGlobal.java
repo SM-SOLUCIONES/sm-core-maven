@@ -8,18 +8,22 @@ import jakarta.servlet.ServletContextListener;
 
 import java.util.Map;
 
-// Limpia el traceId del MDC al iniciar y cerrar el contexto, y lo propaga a los hilos asincronicos (TaskDecorator)
+// Limpia el traceId y el sessionId del MDC al iniciar y cerrar el contexto, y los propaga a los hilos asincronicos
+// (TaskDecorator copia todo el MDC del hilo que encola la tarea: traceId, sessionId y el resto). Un hilo asincronico sin
+// sessionId en el padre (una tarea programada) queda sin sessionId: nunca se inventa uno
 @Component
 public class InicializadorDeTraceIdGlobal implements ServletContextListener, TaskDecorator {
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         MDC.remove(TraceContext.TRACE_ID_CLAVE);
+        MDC.remove(SessionContext.SESSION_ID_CLAVE);
     }
 
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
         MDC.remove(TraceContext.TRACE_ID_CLAVE);
+        MDC.remove(SessionContext.SESSION_ID_CLAVE);
     }
 
     @Override

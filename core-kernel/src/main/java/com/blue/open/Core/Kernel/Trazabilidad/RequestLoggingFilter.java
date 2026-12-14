@@ -18,7 +18,9 @@ import java.io.IOException;
 import org.slf4j.MDC;
 
 /**
- * Filtro que asigna el traceId a cada request (MDC y header de respuesta) y loguea su inicio y fin.
+ * Filtro que asigna el traceId y el sessionId a cada request (MDC y header de respuesta) y loguea su inicio y fin.
+ * El sessionId lo decide SesionDelRequest (nunca el cliente) y va en el header X-Session-Id de todas las respuestas
+ * en que haya sesion.
  * Si la configuracion DEBUG vale 1, loguea tambien el cuerpo del request y de la respuesta, sanitizados.
  * Dependencias externas: ninguna (DEBUG se lee del ProveedorDeConfiguracion, si existe).
  */
@@ -36,6 +38,8 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
 
     private final SanitizadorDeLogs sanitizadorDeLogs;
 
+    private final SesionDelRequest sesionDelRequest;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
@@ -43,6 +47,11 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
         String traceId = TraceContext.resolver(request.getHeader(TraceContext.TRACE_ID_ENCABEZADO));
         MDC.put(TraceContext.TRACE_ID_CLAVE, traceId);
         response.setHeader(TraceContext.TRACE_ID_ENCABEZADO, traceId);
+        String sessionId = sesionDelRequest.resolver(request, response).orElse(null);
+        String sessionIdAnterior = SessionContext.establecer(sessionId);
+        if (sessionId != null) {
+            response.setHeader(SessionContext.SESSION_ID_ENCABEZADO, sessionId);
+        }
         long inicioNanos = System.nanoTime();
 
         try {
@@ -77,6 +86,7 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
                 }
             }
         } finally {
+            SessionContext.restaurar(sessionIdAnterior);
             if (traceIdAnterior == null) {
                 MDC.remove(TraceContext.TRACE_ID_CLAVE);
             } else {

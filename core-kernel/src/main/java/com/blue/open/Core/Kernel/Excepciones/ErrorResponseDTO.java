@@ -28,6 +28,9 @@ public class ErrorResponseDTO {
     private final List<SubError> errores;
     @Descripcion("Identificador de la traza en el log del servidor, para soporte")
     private final String traceId;
+    @Descripcion("Identificador de la sesión del usuario en el log del servidor, para soporte: junta todos sus requests. Se omite si el request no tenía sesión")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private final String sessionId;
 
     private ErrorResponseDTO(ExcepcionDeApi excepcion) {
         this.fechaHora = excepcion.getFechaHora();
@@ -37,6 +40,7 @@ public class ErrorResponseDTO {
         this.datos = excepcion.getDatos();
         this.errores = excepcion.getErrores();
         this.traceId = excepcion.getTraceId();
+        this.sessionId = excepcion.getSessionId();
     }
 
     // Arma el body de error desde la excepcion, sin mensajeParaDesarrollador ni causa
@@ -77,5 +81,10 @@ public class ErrorResponseDTO {
     // traceId del request, para buscarlo en el log
     public String getTraceId() {
         return traceId;
+    }
+
+    // sessionId de la sesion del usuario, para buscarlo en el log
+    public String getSessionId() {
+        return sessionId;
     }
 }
