@@ -19,7 +19,9 @@ import java.util.Optional;
  * Con credencial (header Authorization o cookie access_token) lo resuelve el primer ResolutorDeSesion que responda un id;
  * si ninguno responde (Basic, un token emitido antes del sessionId) el request queda sin sesion. Sin credencial es un
  * usuario anonimo: se usa la cookie HttpOnly session_id y, si no existe o no es un UUID, se genera una y se emite en la
- * respuesta. Nunca se acepta un id que mande el cliente en un header.
+ * respuesta. Nunca se acepta un id que mande el cliente en un header. Limite conocido: el id de la cookie anonima lo guarda el
+ * navegador, asi que un cliente puede presentar un UUID cualquiera en ella; es un id de correlacion para soporte, no una
+ * credencial ni una prueba de identidad (no da acceso a nada). Tampoco se firma: el kernel no tiene un secreto propio.
  * Dependencias externas: los ResolutorDeSesion de los protocolos presentes (opcionales).
  * Propiedades: core.sesion.cookie.habilitada (default true; false apaga la sesion anonima), core.sesion.cookie.secure,
  * core.sesion.cookie.same-site y core.sesion.cookie.dominio (por defecto toman las core.protocolo.cookie.* equivalentes,

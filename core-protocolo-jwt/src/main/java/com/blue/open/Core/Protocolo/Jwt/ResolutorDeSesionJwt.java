@@ -34,7 +34,10 @@ public class ResolutorDeSesionJwt implements ResolutorDeSesion {
     private Optional<String> tokenDelRequest(HttpServletRequest request) {
         String authorization = request.getHeader("Authorization");
         if (authorization != null) {
-            return authorization.startsWith("Bearer ") ? Optional.of(authorization.substring(7)) : Optional.empty();
+            if (!authorization.startsWith("Bearer ")) {
+                return Optional.empty();
+            }
+            return Optional.of(authorization.substring(7));
         }
         Cookie[] cookies = request.getCookies();
         if (cookies == null) {

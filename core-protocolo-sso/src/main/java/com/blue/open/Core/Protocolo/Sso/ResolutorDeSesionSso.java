@@ -16,6 +16,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * Resolutor de sesion de Malvinas y del SSO de la empresa.
@@ -34,6 +35,8 @@ import java.util.Optional;
 public class ResolutorDeSesionSso implements ResolutorDeSesion {
 
     private static final String CLAIM_DE_SESION = "sid";
+
+    private static final Pattern TOKEN_DE_ACCESO_PERSONAL = Pattern.compile("[A-Za-z0-9]{128}");
 
     private final ObjectProvider<JwtDecoder> jwtDecoder;
 
@@ -55,7 +58,7 @@ public class ResolutorDeSesionSso implements ResolutorDeSesion {
             return deMalvinas(token);
         }
         // Un token de acceso personal (128 alfanumericos) lo resuelve core-protocolo-apikey
-        if (token.matches("[A-Za-z0-9]{128}")) {
+        if (TOKEN_DE_ACCESO_PERSONAL.matcher(token).matches()) {
             return Optional.empty();
         }
         return Optional.of(SessionContext.derivarDeCredencial(token));

@@ -67,6 +67,12 @@ class ResolutorDeSesionApiKeyTest {
     }
 
     @Test
+    void bearerOpacoQueNoTieneLaFormaDeUnTokenDeAcceso_noConsultaLaBase() {
+        assertTrue(resolutor.resolver(conBearer("token-opaco-del-sso")).isEmpty());
+        verify(repository, never()).findFirstByCodigo(anyString());
+    }
+
+    @Test
     void sinBearer_noAportaSesion() {
         MockHttpServletRequest basic = new MockHttpServletRequest();
         basic.addHeader("Authorization", "Basic dXN1YXJpbzpjbGF2ZQ==");

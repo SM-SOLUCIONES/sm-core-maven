@@ -7,6 +7,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * Resolutor de sesion de los tokens de acceso personales: el sessionId de un request con un token de acceso es el uuid
@@ -20,6 +21,9 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ResolutorDeSesionApiKey implements ResolutorDeSesion {
 
+    // Forma de los tokens de acceso que genera AuthTokenService: 128 alfanumericos. Cualquier otro Bearer no se consulta
+    private static final Pattern FORMA_DEL_TOKEN = Pattern.compile("[A-Za-z0-9]{128}");
+
     private final AccessTokenRepository repository;
 
     @Override
@@ -29,8 +33,7 @@ public class ResolutorDeSesionApiKey implements ResolutorDeSesion {
             return Optional.empty();
         }
         String token = authorization.substring(7);
-        // Mismo criterio que AuthTokenService: un token de acceso no tiene forma de JWT
-        if (token.isBlank() || token.split("\\.", -1).length == 3) {
+        if (!FORMA_DEL_TOKEN.matcher(token).matches()) {
             return Optional.empty();
         }
         return repository.findFirstByCodigo(token)
